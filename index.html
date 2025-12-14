@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vital Signs Manager - FHIR Practitioner App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0F766E;
+            --primary-light: #14B8A6;
+            --primary-dark: #0D9488;
+            --accent: #F59E0B;
+            --bg-main: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border: #E2E8F0;
+            --border-focus: #0D9488;
+            --success: #10B981;
+            --error: #EF4444;
+            --warning: #F59E0B;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        /* Patient Banner */
+        .patient-banner {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1.25rem 2rem;
+            display: none;
+        }
+
+        .patient-banner.visible {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .patient-banner-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .patient-avatar {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .patient-info h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .patient-details {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .patient-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .patient-detail-icon {
+            width: 16px;
+            height: 16px;
+            opacity: 0.6;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--primary);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Vitals List */
+        .vitals-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vital-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .vital-item:last-child {
+            border-bottom: none;
+        }
+
+        .vital-item:hover {
+            background: var(--bg-subtle);
+        }
+
+        .vital-item.selected {
+            background: rgba(15, 118, 110, 0.05);
+            border-left: 3px solid var(--primary);
+        }
+
+        .vital-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .vital-icon-wrapper.heart { background: #FEE2E2; color: #DC2626; }
+        .vital-icon-wrapper.temp { background: #FEF3C7; color: #D97706; }
+        .vital-icon-wrapper.bp { background: #DBEAFE; color: #2563EB; }
+        .vital-icon-wrapper.resp { background: #D1FAE5; color: #059669; }
+        .vital-icon-wrapper.o2 { background: #E0E7FF; color: #4F46E5; }
+
+        .vital-icon {
+            width: 22px;
+            height: 22px;
+        }
+
+        .vital-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .vital-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9375rem;
+            margin-bottom: 0.125rem;
+        }
+
+        .vital-date {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        .vital-value {
+            text-align: right;
+        }
+
+        .vital-value-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .vital-value-unit {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Pagination */
+        .pagination {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-subtle);
+        }
+
+        .pagination-info {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.875rem;
+            font-size: 0.8125rem;
+        }
+
+        .btn-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.9375rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            padding-right: 2.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Vital Type Selector */
+        .vital-type-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .vital-type-option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+
+        .vital-type-option:hover {
+            border-color: var(--primary-light);
+            background: rgba(15, 118, 110, 0.02);
+        }
+
+        .vital-type-option.selected {
+            border-color: var(--primary);
+            background: rgba(15, 118, 110, 0.05);
+        }
+
+        .vital-type-icon {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto 0.5rem;
+        }
+
+        .vital-type-name {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Detail Panel */
+        .detail-panel {
+            padding: 1.5rem;
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-icon {
+            width: 28px;
+            height: 28px;
+        }
+
+        .detail-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .detail-value-large {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-value-unit {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .detail-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .detail-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .detail-meta-label {
+            color: var(--text-muted);
+            min-width: 100px;
+        }
+
+        .detail-meta-value {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Launch Screen */
+        .launch-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #F0FDFA 0%, #F8FAFC 100%);
+        }
+
+        .launch-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 3rem;
+            text-align: center;
+            max-width: 440px;
+            width: 90%;
+        }
+
+        .launch-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .launch-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .launch-subtitle {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .launch-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            background: var(--text-primary);
+            color: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--error); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Blood Pressure Components */
+        .bp-components {
+            display: flex;
+            align-items: baseline;
+            gap: 0.25rem;
+        }
+
+        .bp-systolic {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .bp-separator {
+            color: var(--text-muted);
+        }
+
+        .bp-diastolic {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        /* Hide elements */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Launch Screen -->
+    <div id="launch-screen" class="launch-screen">
+        <div class="launch-card">
+            <div class="launch-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+            </div>
+            <h1 class="launch-title">Vital Signs Manager</h1>
+            <p class="launch-subtitle">SMART on FHIR Practitioner Application for viewing and recording patient vital signs</p>
+            <button class="btn btn-primary launch-btn" onclick="initiatelaunch()">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                    <polyline points="10 17 15 12 10 7"/>
+                    <line x1="15" y1="12" x2="3" y2="12"/>
+                </svg>
+                Launch with Cerner
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="logo-text">Vital Signs Manager</div>
+                        <div class="logo-subtitle">FHIR Practitioner App</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Patient Banner -->
+        <div id="patient-banner" class="patient-banner">
+            <div class="patient-banner-content">
+                <div class="patient-avatar" id="patient-initials">--</div>
+                <div class="patient-info">
+                    <h2 id="patient-name">Loading patient...</h2>
+                    <div class="patient-details">
+                        <div class="patient-detail">
+                            <svg class="patient-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <span id="patient-dob">--</span>
+                        </div>
+                        <div class="patient-detail">
+                            <svg class="patient-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span id="patient-gender">--</span>
+                        </div>
+                        <div class="patient-detail">
+                            <svg class="patient-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                <polyline points="22,6 12,13 2,6"/>
+                            </svg>
+                            <span id="patient-mrn">MRN: --</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <main class="main-container">
+            <!-- Vitals List -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <svg class="card-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                        Patient Vital Signs
+                    </h3>
+                    <button class="btn btn-sm btn-secondary" onclick="refreshVitals()">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+                <div id="vitals-container" class="vitals-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+                <div id="pagination" class="pagination hidden">
+                    <span class="pagination-info" id="pagination-info">Showing 0 vitals</span>
+                    <div class="pagination-buttons">
+                        <button id="prev-btn" class="btn btn-sm btn-secondary" onclick="loadPrevPage()" disabled>
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="15 18 9 12 15 6"/>
+                            </svg>
+                            Previous
+                        </button>
+                        <button id="next-btn" class="btn btn-sm btn-secondary" onclick="loadNextPage()" disabled>
+                            Next
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- Create Vital Card -->
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <svg class="card-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Record New Vital
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="vital-form" onsubmit="submitVital(event)">
+                            <div class="form-group">
+                                <label class="form-label">Vital Type</label>
+                                <div class="vital-type-grid">
+                                    <div class="vital-type-option selected" data-type="heart-rate" onclick="selectVitalType(this)">
+                                        <svg class="vital-type-icon" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2">
+                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                        </svg>
+                                        <div class="vital-type-name">Heart Rate</div>
+                                    </div>
+                                    <div class="vital-type-option" data-type="temperature" onclick="selectVitalType(this)">
+                                        <svg class="vital-type-icon" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2">
+                                            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                                        </svg>
+                                        <div class="vital-type-name">Temperature</div>
+                                    </div>
+                                    <div class="vital-type-option" data-type="blood-pressure" onclick="selectVitalType(this)">
+                                        <svg class="vital-type-icon" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
+                                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                        </svg>
+                                        <div class="vital-type-name">Blood Pressure</div>
+                                    </div>
+                                    <div class="vital-type-option" data-type="respiratory-rate" onclick="selectVitalType(this)">
+                                        <svg class="vital-type-icon" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2">
+                                            <path d="M12 22c4-3 8-6 8-12a8 8 0 0 0-16 0c0 6 4 9 8 12z"/>
+                                        </svg>
+                                        <div class="vital-type-name">Respiratory Rate</div>
+                                    </div>
+                                    <div class="vital-type-option" data-type="oxygen-saturation" onclick="selectVitalType(this)">
+                                        <svg class="vital-type-icon" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <path d="M12 6v6l4 2"/>
+                                        </svg>
+                                        <div class="vital-type-name">O₂ Saturation</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Simple value input -->
+                            <div id="simple-value-input" class="form-group">
+                                <label class="form-label">Value</label>
+                                <div class="form-row">
+                                    <input type="number" step="0.1" class="form-input" id="vital-value" placeholder="Enter value" required>
+                                    <input type="text" class="form-input" id="vital-unit" placeholder="Unit" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Blood pressure inputs -->
+                            <div id="bp-value-input" class="form-group hidden">
+                                <label class="form-label">Blood Pressure</label>
+                                <div class="form-row">
+                                    <div>
+                                        <input type="number" class="form-input" id="systolic-value" placeholder="Systolic">
+                                    </div>
+                                    <div>
+                                        <input type="number" class="form-input" id="diastolic-value" placeholder="Diastolic">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Date/Time</label>
+                                <input type="datetime-local" class="form-input" id="vital-datetime">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                    <polyline points="17 21 17 13 7 13 7 21"/>
+                                    <polyline points="7 3 7 8 15 8"/>
+                                </svg>
+                                Save Vital Sign
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Detail Card -->
+                <div id="detail-card" class="card hidden">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <svg class="card-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                            </svg>
+                            Vital Sign Details
+                        </h3>
+                    </div>
+                    <div id="detail-content" class="detail-panel">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        // State management
+        let sessionId = null;
+        let patientId = null;
+        let currentVitals = [];
+        let selectedVitalType = 'heart-rate';
+        let paginationLinks = { next: null, prev: null };
+        let pageHistory = [];
+
+        // Vital type configurations
+        const VITAL_CONFIGS = {
+            'heart-rate': { name: 'Heart Rate', unit: 'bpm', icon: 'heart', color: '#DC2626' },
+            'temperature': { name: 'Temperature', unit: '°F', icon: 'temp', color: '#D97706' },
+            'blood-pressure': { name: 'Blood Pressure', unit: 'mmHg', icon: 'bp', color: '#2563EB' },
+            'respiratory-rate': { name: 'Respiratory Rate', unit: 'breaths/min', icon: 'resp', color: '#059669' },
+            'oxygen-saturation': { name: 'O₂ Saturation', unit: '%', icon: 'o2', color: '#4F46E5' }
+        };
+
+        // LOINC to vital type mapping
+        const LOINC_MAP = {
+            '8867-4': 'heart-rate',
+            '69000-8': 'heart-rate',
+            '8310-5': 'temperature',
+            '8331-1': 'temperature',
+            '85354-9': 'blood-pressure',
+            '8480-6': 'blood-pressure',
+            '9279-1': 'respiratory-rate',
+            '2708-6': 'oxygen-saturation',
+            '59408-5': 'oxygen-saturation'
+        };
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            sessionId = urlParams.get('session');
+            
+            // Check for EHR launch parameters - auto redirect to /launch
+            const iss = urlParams.get('iss');
+            const launch = urlParams.get('launch');
+            
+            if (iss && launch && !sessionId) {
+                // EHR Launch detected - redirect to launch endpoint with parameters
+                console.log('EHR Launch detected, redirecting to /launch');
+                window.location.href = `/launch?iss=${encodeURIComponent(iss)}&launch=${encodeURIComponent(launch)}`;
+                return;
+            }
+            
+            if (sessionId) {
+                initializeApp();
+            }
+
+            // Set default datetime
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('vital-datetime').value = now.toISOString().slice(0, 16);
+            
+            // Set initial unit
+            updateUnitDisplay();
+        });
+
+        async function initiatelaunch() {
+            window.location.href = '/launch';
+        }
+
+        async function initializeApp() {
+            try {
+                // Show main app, hide launch screen
+                document.getElementById('launch-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+
+                // Get token info
+                const response = await fetch(`/api/token-info?session=${sessionId}`);
+                if (!response.ok) {
+                    throw new Error(`Token info failed: ${response.status}`);
+                }
+                const tokenInfo = await response.json();
+                
+                console.log('Token Info:', tokenInfo);
+                
+                // Get patient ID from token
+                patientId = tokenInfo.patient;
+                
+                console.log('Patient ID:', patientId);
+                
+                if (!patientId) {
+                    showToast('No patient context provided by EHR', 'error');
+                    return;
+                }
+                
+                // Load patient banner if needed
+                if (tokenInfo.need_patient_banner !== false) {
+                    await loadPatientBanner();
+                }
+
+                // Load vitals
+                await loadVitals();
+            } catch (error) {
+                console.error('Init error:', error);
+                showToast('Failed to initialize application: ' + error.message, 'error');
+            }
+        }
+
+        async function loadPatientBanner() {
+            if (!patientId) {
+                console.error('Cannot load patient banner: No patient ID');
+                return;
+            }
+            
+            try {
+                console.log('Loading patient banner for patient:', patientId);
+                
+                const response = await fetch(`/api/patient/${patientId}?session=${sessionId}`);
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch patient: ${response.status}`);
+                }
+                
+                const patient = await response.json();
+                console.log('Patient data:', patient);
+                
+                // Extract name
+                const name = patient.name?.[0];
+                const fullName = name ? `${name.given?.join(' ') || ''} ${name.family || ''}`.trim() : 'Unknown Patient';
+                
+                // Extract initials
+                const initials = name ? 
+                    `${(name.given?.[0]?.[0] || '')}${(name.family?.[0] || '')}`.toUpperCase() : '--';
+                
+                // Extract DOB
+                const dob = patient.birthDate ? new Date(patient.birthDate).toLocaleDateString() : '--';
+                
+                // Extract gender
+                const gender = patient.gender ? patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1) : '--';
+                
+                // Extract MRN
+                const mrn = patient.identifier?.find(id => id.type?.coding?.[0]?.code === 'MR')?.value || patientId;
+
+                // Update banner
+                document.getElementById('patient-initials').textContent = initials;
+                document.getElementById('patient-name').textContent = fullName;
+                document.getElementById('patient-dob').textContent = `DOB: ${dob}`;
+                document.getElementById('patient-gender').textContent = gender;
+                document.getElementById('patient-mrn').textContent = `MRN: ${mrn}`;
+                
+                document.getElementById('patient-banner').classList.add('visible');
+                console.log('Patient banner displayed');
+            } catch (error) {
+                console.error('Failed to load patient banner:', error);
+                showToast('Failed to load patient information', 'error');
+            }
+        }
+
+        async function loadVitals(pageUrl = null) {
+            const container = document.getElementById('vitals-container');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            if (!patientId) {
+                console.error('Cannot load vitals: No patient ID');
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <h4 class="empty-state-title">No Patient Context</h4>
+                        <p class="empty-state-text">Patient ID not available from EHR</p>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                let url = `/api/observations?session=${sessionId}&patient=${patientId}&_count=10`;
+                if (pageUrl) {
+                    url = `/api/observations?session=${sessionId}&patient=${patientId}&page_url=${encodeURIComponent(pageUrl)}`;
+                }
+                
+                console.log('Loading vitals from:', url);
+
+                const response = await fetch(url);
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Failed to fetch: ${response.status} - ${errorText}`);
+                }
+                
+                const bundle = await response.json();
+                console.log('Vitals bundle:', bundle);
+                
+                // Extract vitals from bundle
+                currentVitals = bundle.entry?.map(e => e.resource) || [];
+                
+                // Extract pagination links
+                paginationLinks = {
+                    next: bundle.link?.find(l => l.relation === 'next')?.url,
+                    prev: bundle.link?.find(l => l.relation === 'previous')?.url
+                };
+
+                renderVitals();
+                updatePagination(bundle.total || currentVitals.length);
+            } catch (error) {
+                console.error('Failed to load vitals:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <h4 class="empty-state-title">Failed to Load Vitals</h4>
+                        <p class="empty-state-text">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderVitals() {
+            const container = document.getElementById('vitals-container');
+            
+            if (currentVitals.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                        <h4 class="empty-state-title">No Vital Signs</h4>
+                        <p class="empty-state-text">No vital signs recorded for this patient</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = currentVitals.map((vital, index) => {
+                const vitalType = getVitalType(vital);
+                const config = VITAL_CONFIGS[vitalType] || VITAL_CONFIGS['heart-rate'];
+                const value = getVitalValue(vital);
+                const date = formatDate(vital.effectiveDateTime);
+                
+                return `
+                    <div class="vital-item" onclick="showVitalDetail(${index})">
+                        <div class="vital-icon-wrapper ${config.icon}">
+                            ${getVitalIcon(config.icon)}
+                        </div>
+                        <div class="vital-content">
+                            <div class="vital-name">${vital.code?.text || config.name}</div>
+                            <div class="vital-date">${date}</div>
+                        </div>
+                        <div class="vital-value">
+                            ${value}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getVitalType(observation) {
+            const coding = observation.code?.coding?.[0];
+            if (coding?.code && LOINC_MAP[coding.code]) {
+                return LOINC_MAP[coding.code];
+            }
+            // Check for blood pressure components
+            if (observation.component?.length > 0) {
+                return 'blood-pressure';
+            }
+            return 'heart-rate';
+        }
+
+        function getVitalValue(observation) {
+            // Handle blood pressure (compound observation)
+            if (observation.component?.length > 0) {
+                const systolic = observation.component.find(c => 
+                    c.code?.coding?.[0]?.code === '8480-6'
+                )?.valueQuantity?.value;
+                const diastolic = observation.component.find(c => 
+                    c.code?.coding?.[0]?.code === '8462-4'
+                )?.valueQuantity?.value;
+                
+                if (systolic && diastolic) {
+                    return `
+                        <div class="bp-components">
+                            <span class="bp-systolic">${systolic}</span>
+                            <span class="bp-separator">/</span>
+                            <span class="bp-diastolic">${diastolic}</span>
+                        </div>
+                        <div class="vital-value-unit">mmHg</div>
+                    `;
+                }
+            }
+            
+            // Simple value
+            const value = observation.valueQuantity?.value;
+            const unit = observation.valueQuantity?.unit || '';
+            
+            return `
+                <div class="vital-value-number">${value || '--'}</div>
+                <div class="vital-value-unit">${unit}</div>
+            `;
+        }
+
+        function getVitalIcon(type) {
+            const icons = {
+                'heart': '<svg class="vital-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+                'temp': '<svg class="vital-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>',
+                'bp': '<svg class="vital-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+                'resp': '<svg class="vital-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c4-3 8-6 8-12a8 8 0 0 0-16 0c0 6 4 9 8 12z"/></svg>',
+                'o2': '<svg class="vital-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
+            };
+            return icons[type] || icons['heart'];
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '--';
+            const date = new Date(dateString);
+            return date.toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function updatePagination(total) {
+            const pagination = document.getElementById('pagination');
+            const info = document.getElementById('pagination-info');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            pagination.classList.remove('hidden');
+            info.textContent = `Showing ${currentVitals.length} of ${total} vitals`;
+            
+            prevBtn.disabled = !paginationLinks.prev && pageHistory.length === 0;
+            nextBtn.disabled = !paginationLinks.next;
+        }
+
+        async function loadNextPage() {
+            if (paginationLinks.next) {
+                pageHistory.push(window.location.href);
+                await loadVitals(paginationLinks.next);
+            }
+        }
+
+        async function loadPrevPage() {
+            if (paginationLinks.prev) {
+                await loadVitals(paginationLinks.prev);
+            } else if (pageHistory.length > 0) {
+                pageHistory.pop();
+                await loadVitals();
+            }
+        }
+
+        async function refreshVitals() {
+            pageHistory = [];
+            await loadVitals();
+            showToast('Vitals refreshed', 'success');
+        }
+
+        function showVitalDetail(index) {
+            const vital = currentVitals[index];
+            if (!vital) return;
+
+            // Mark as selected
+            document.querySelectorAll('.vital-item').forEach((el, i) => {
+                el.classList.toggle('selected', i === index);
+            });
+
+            const vitalType = getVitalType(vital);
+            const config = VITAL_CONFIGS[vitalType] || VITAL_CONFIGS['heart-rate'];
+            
+            let valueDisplay = '';
+            if (vital.component?.length > 0) {
+                const systolic = vital.component.find(c => c.code?.coding?.[0]?.code === '8480-6')?.valueQuantity?.value || '--';
+                const diastolic = vital.component.find(c => c.code?.coding?.[0]?.code === '8462-4')?.valueQuantity?.value || '--';
+                valueDisplay = `${systolic}/${diastolic} <span class="detail-value-unit">mmHg</span>`;
+            } else {
+                valueDisplay = `${vital.valueQuantity?.value || '--'} <span class="detail-value-unit">${vital.valueQuantity?.unit || ''}</span>`;
+            }
+
+            const detailContent = document.getElementById('detail-content');
+            detailContent.innerHTML = `
+                <div class="detail-header">
+                    <div class="detail-icon-wrapper ${config.icon}">
+                        ${getVitalIcon(config.icon)}
+                    </div>
+                    <div>
+                        <div class="detail-title">${vital.code?.text || config.name}</div>
+                        <div class="detail-subtitle">${vital.code?.coding?.[0]?.display || ''}</div>
+                    </div>
+                </div>
+                <div class="detail-value-large">${valueDisplay}</div>
+                <div class="detail-meta">
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Recorded</span>
+                        <span class="detail-meta-value">${formatDate(vital.effectiveDateTime)}</span>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Status</span>
+                        <span class="detail-meta-value">${vital.status || '--'}</span>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">LOINC Code</span>
+                        <span class="detail-meta-value">${vital.code?.coding?.[0]?.code || '--'}</span>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Resource ID</span>
+                        <span class="detail-meta-value">${vital.id || '--'}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detail-card').classList.remove('hidden');
+        }
+
+        function selectVitalType(element) {
+            document.querySelectorAll('.vital-type-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedVitalType = element.dataset.type;
+            updateUnitDisplay();
+        }
+
+        function updateUnitDisplay() {
+            const config = VITAL_CONFIGS[selectedVitalType];
+            const simpleInput = document.getElementById('simple-value-input');
+            const bpInput = document.getElementById('bp-value-input');
+            const unitField = document.getElementById('vital-unit');
+            const valueField = document.getElementById('vital-value');
+
+            if (selectedVitalType === 'blood-pressure') {
+                simpleInput.classList.add('hidden');
+                bpInput.classList.remove('hidden');
+                valueField.removeAttribute('required');
+            } else {
+                simpleInput.classList.remove('hidden');
+                bpInput.classList.add('hidden');
+                unitField.value = config.unit;
+                valueField.setAttribute('required', 'required');
+            }
+        }
+
+        async function submitVital(event) {
+            event.preventDefault();
+            
+            if (!patientId) {
+                showToast('Cannot save vital: No patient context', 'error');
+                return;
+            }
+
+            const datetime = document.getElementById('vital-datetime').value;
+            const isoDateTime = datetime ? new Date(datetime).toISOString() : null;
+
+            let payload = {
+                type: selectedVitalType,
+                effectiveDateTime: isoDateTime
+            };
+
+            if (selectedVitalType === 'blood-pressure') {
+                const systolic = parseFloat(document.getElementById('systolic-value').value);
+                const diastolic = parseFloat(document.getElementById('diastolic-value').value);
+                
+                if (!systolic || !diastolic) {
+                    showToast('Please enter both systolic and diastolic values', 'error');
+                    return;
+                }
+                
+                payload.systolic = systolic;
+                payload.diastolic = diastolic;
+            } else {
+                const value = parseFloat(document.getElementById('vital-value').value);
+                if (!value) {
+                    showToast('Please enter a value', 'error');
+                    return;
+                }
+                payload.value = value;
+                payload.unit = document.getElementById('vital-unit').value;
+            }
+
+            try {
+                console.log('Submitting vital:', payload, 'for patient:', patientId);
+                
+                const response = await fetch(`/api/observation?session=${sessionId}&patient=${patientId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to save vital');
+                }
+
+                showToast('Vital sign saved successfully', 'success');
+                
+                // Reset form
+                document.getElementById('vital-form').reset();
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                document.getElementById('vital-datetime').value = now.toISOString().slice(0, 16);
+                
+                // Refresh vitals list
+                await loadVitals();
+            } catch (error) {
+                console.error('Failed to save vital:', error);
+                showToast(error.message || 'Failed to save vital sign', 'error');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    ${type === 'success' 
+                        ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'
+                        : '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>'
+                    }
+                </svg>
+                ${message}
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+    "client_id": "27564f5d-4c29-481c-84e6-1112efd85869",
+    "tenant_id": "ec2458f2-1e24-41c8-b71b-0e701af7583d",
+    "fhir_base_url": "https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d",
+    "redirect_uri": "http://127.0.0.1:8000/callback",
+    "standalone_scopes": "openid fhirUser user/Patient.read user/Observation.read user/Observation.write",
+    "ehr_launch_scopes": "openid fhirUser launch user/Patient.read user/Observation.read user/Observation.write",
+    "app_host": "127.0.0.1",
+    "app_port": 8000,
+    "debug": true
+}

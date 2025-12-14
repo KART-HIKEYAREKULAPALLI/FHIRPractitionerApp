@@ -1,0 +1,272 @@
+{
+	"info": {
+		"_postman_id": "c5592388-19ec-4371-aa86-9eb8eecf0d10",
+		"name": "Cerner_Particitioner_App",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "34746041"
+	},
+	"item": [
+		{
+			"name": "well-kown",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d/.well-known/smart-configuration",
+					"protocol": "https",
+					"host": [
+						"fhir-ehr-code",
+						"cerner",
+						"com"
+					],
+					"path": [
+						"r4",
+						"ec2458f2-1e24-41c8-b71b-0e701af7583d",
+						".well-known",
+						"smart-configuration"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get-Patient",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d/Patient/12724065",
+					"protocol": "https",
+					"host": [
+						"fhir-ehr-code",
+						"cerner",
+						"com"
+					],
+					"path": [
+						"r4",
+						"ec2458f2-1e24-41c8-b71b-0e701af7583d",
+						"Patient",
+						"12724065"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get_Observation Specific",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d/Observation/VS-208983049",
+					"protocol": "https",
+					"host": [
+						"fhir-ehr-code",
+						"cerner",
+						"com"
+					],
+					"path": [
+						"r4",
+						"ec2458f2-1e24-41c8-b71b-0e701af7583d",
+						"Observation",
+						"VS-208983049"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Observation Category Vital signs for a specific Patient",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d/Observation?category=vital-signs&patient=12724065&_count=25",
+					"protocol": "https",
+					"host": [
+						"fhir-ehr-code",
+						"cerner",
+						"com"
+					],
+					"path": [
+						"r4",
+						"ec2458f2-1e24-41c8-b71b-0e701af7583d",
+						"Observation"
+					],
+					"query": [
+						{
+							"key": "category",
+							"value": "vital-signs"
+						},
+						{
+							"key": "patient",
+							"value": "12724065"
+						},
+						{
+							"key": "_sort",
+							"value": "-effectiveDateTime",
+							"disabled": true
+						},
+						{
+							"key": "_count",
+							"value": "25"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Observation Category Vital signs for a specific Patient Creating",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"resourceType\": \"Observation\",\r\n    \"status\": \"final\",\r\n    \"category\": [\r\n        {\r\n            \"coding\": [\r\n                {\r\n                    \"system\": \"http://terminology.hl7.org/CodeSystem/observation-category\",\r\n                    \"code\": \"vital-signs\",\r\n                    \"display\": \"Vital Signs\"\r\n                }\r\n            ],\r\n            \"text\": \"Vital Signs\"\r\n        }\r\n    ],\r\n    \"code\": {\r\n        \"coding\": [\r\n            {\r\n                \"system\": \"http://loinc.org\",\r\n                \"code\": \"69000-8\",\r\n                \"display\": \"Heart rate by Pulse oximetry\"\r\n            }\r\n        ],\r\n        \"text\": \"Heart rate\"\r\n    },\r\n    \"subject\": {\r\n        \"reference\": \"Patient/12724065\"\r\n    },\r\n        \r\n    \"effectiveDateTime\": \"2025-11-28T22:05:18.757Z\",\r\n    \"valueQuantity\": {\r\n        \"value\": 78,\r\n        \"unit\": \"bpm\",\r\n        \"system\": \"http://unitsofmeasure.org\",\r\n        \"code\": \"{beats}/min\"\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d/Observation",
+					"protocol": "https",
+					"host": [
+						"fhir-ehr-code",
+						"cerner",
+						"com"
+					],
+					"path": [
+						"r4",
+						"ec2458f2-1e24-41c8-b71b-0e701af7583d",
+						"Observation"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "oauth2",
+		"oauth2": [
+			{
+				"key": "scope",
+				"value": "openid fhirUser launch user/Patient.read user/Observation.read user/Observation.write",
+				"type": "string"
+			},
+			{
+				"key": "authUrl",
+				"value": "https://authorization.cerner.com/tenants/ec2458f2-1e24-41c8-b71b-0e701af7583d/protocols/oauth2/profiles/smart-v1/personas/provider/authorize?aud=https://fhir-ehr-code.cerner.com/r4/ec2458f2-1e24-41c8-b71b-0e701af7583d&launch=617421d5-a200-4215-9b9b-0b868d0ee796",
+				"type": "string"
+			},
+			{
+				"key": "accessTokenUrl",
+				"value": "https://authorization.cerner.com/tenants/ec2458f2-1e24-41c8-b71b-0e701af7583d/hosts/fhir-ehr-code.cerner.com/protocols/oauth2/profiles/smart-v1/token",
+				"type": "string"
+			},
+			{
+				"key": "redirect_uri",
+				"value": "http://127.0.0.1:5317/",
+				"type": "string"
+			},
+			{
+				"key": "refreshRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "tokenRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "authRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "tokenName",
+				"value": "cernertoken",
+				"type": "string"
+			},
+			{
+				"key": "challengeAlgorithm",
+				"value": "S256",
+				"type": "string"
+			},
+			{
+				"key": "state",
+				"value": "2506",
+				"type": "string"
+			},
+			{
+				"key": "grant_type",
+				"value": "authorization_code_with_pkce",
+				"type": "string"
+			},
+			{
+				"key": "clientId",
+				"value": "27564f5d-4c29-481c-84e6-1112efd85869",
+				"type": "string"
+			},
+			{
+				"key": "addTokenTo",
+				"value": "header",
+				"type": "string"
+			},
+			{
+				"key": "client_authentication",
+				"value": "body",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

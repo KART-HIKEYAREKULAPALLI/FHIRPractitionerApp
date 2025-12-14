@@ -1,0 +1,27 @@
+# FHIR Practitioner App Dependencies
+# Compatible with Python 3.13.3 on Windows
+
+# Web Framework
+fastapi>=0.115.0
+
+# ASGI Server  
+uvicorn>=0.32.0
+
+# Async HTTP Client
+httpx>=0.28.0
+
+# Data Validation (ensure pre-built wheel)
+pydantic>=2.10.0
+
+# For form data handling
+python-multipart>=0.0.12
+
+# ============================================
+# INSTALLATION INSTRUCTIONS FOR PYTHON 3.13:
+# ============================================
+# If you encounter build errors, use this command:
+#
+#   pip install --only-binary :all: fastapi uvicorn httpx pydantic python-multipart
+#
+# This forces pip to only use pre-built wheels.
+# ============================================

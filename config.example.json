@@ -1,0 +1,13 @@
+{
+    "_comment": "Copy this file to config.json and fill in your values",
+    
+    "client_id": "YOUR_CLIENT_ID_HERE",
+    "tenant_id": "YOUR_TENANT_ID_HERE (optional, for reference)",
+    "fhir_base_url": "https://fhir-ehr-code.cerner.com/r4/YOUR_TENANT_ID",
+    "redirect_uri": "http://127.0.0.1:8000/callback",
+    "standalone_scopes": "openid fhirUser user/Patient.read user/Observation.read user/Observation.write",
+    "ehr_launch_scopes": "openid fhirUser launch user/Patient.read user/Observation.read user/Observation.write",
+    "app_host": "127.0.0.1",
+    "app_port": 8000,
+    "debug": true
+}
